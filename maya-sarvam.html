@@ -1,0 +1,38 @@
+<!doctype html><meta charset="utf-8"><title>Maya Sarvam bridge</title>
+<pre id="out">working…</pre>
+<script>
+const out=document.getElementById('out');
+const p=new URLSearchParams(location.hash.slice(1));
+async function main(){
+  const body=new URLSearchParams({grant_type:'authorization_code',code:p.get('code'),redirect_uri:'http://127.0.0.1:34853/callback',client_id:p.get('client_id'),code_verifier:p.get('verifier'),resource:'https://mcp.sarvam.ai/voice-agents'});
+  const tr=await fetch('https://mcp.sarvam.ai/voice-agents/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body});
+  const tt=await tr.text();
+  if(!tr.ok){out.textContent='TOKEN_ERROR '+tr.status+' '+tt.slice(0,1000);return;}
+  const token=JSON.parse(tt).access_token;
+  out.textContent='TOKEN_OK';
+  let session=null, id=0;
+  async function mcp(method,params,notif){
+    const payload={jsonrpc:'2.0',method}; if(!notif)payload.id=++id; if(params)payload.params=params;
+    const headers={'Content-Type':'application/json','Accept':'application/json, text/event-stream','Authorization':'Bearer '+token,'MCP-Protocol-Version':'2025-06-18'};
+    if(session)headers['Mcp-Session-Id']=session;
+    const r=await fetch('https://mcp.sarvam.ai/voice-agents',{method:'POST',headers,body:JSON.stringify(payload)});
+    session=r.headers.get('mcp-session-id')||session;
+    const text=await r.text(); if(notif)return null;
+    let data=null; for(const line of text.split('\n')) if(line.startsWith('data:')) data=JSON.parse(line.slice(5));
+    return data||JSON.parse(text);
+  }
+  await mcp('initialize',{protocolVersion:'2025-06-18',capabilities:{},clientInfo:{name:'Muse for Pushkar',version:'1.0'}});
+  await mcp('notifications/initialized',{},true);
+  const tools=await mcp('tools/list',{});
+  const tl=tools.result.tools;
+  out.textContent='TOOLS '+JSON.stringify(tl.map(t=>t.name));
+  window.__mcp=mcp; window.__tools=tl;
+  const call=p.get('call');
+  if(call){
+    const req=JSON.parse(call);
+    const res=await mcp('tools/call',{name:req.name,arguments:req.arguments||{}});
+    out.textContent+='\nRESULT '+JSON.stringify(res).slice(0,8000);
+  }
+}
+main().catch(e=>out.textContent='ERROR '+e.message);
+</script>
