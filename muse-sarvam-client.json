@@ -1,0 +1,9 @@
+{
+  "client_id": "https://pushkarmishra244-alt.github.io/ezsites-daily-log/muse-sarvam-client.json",
+  "client_name": "Muse for Pushkar (Ezsites)",
+  "client_uri": "https://pushkarmishra.is-a.dev",
+  "redirect_uris": ["https://agent.meta.ai/api/hatch/oauth/callback"],
+  "grant_types": ["authorization_code", "refresh_token"],
+  "response_types": ["code"],
+  "token_endpoint_auth_method": "none"
+}
