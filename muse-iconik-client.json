@@ -2,7 +2,7 @@
   "client_id": "https://pushkarmishra244-alt.github.io/ezsites-daily-log/muse-iconik-client.json",
   "client_name": "Muse for Pushkar (Ezsites)",
   "client_uri": "https://pushkarmishra.is-a.dev",
-  "redirect_uris": ["http://127.0.0.1:34852/callback"],
+  "redirect_uris": ["http://127.0.0.1:34852/callback", "https://agent.meta.ai/api/hatch/oauth/callback"],
   "grant_types": ["authorization_code", "refresh_token"],
   "response_types": ["code"],
   "token_endpoint_auth_method": "none",
